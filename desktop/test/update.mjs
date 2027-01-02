@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 
 const [oldSetup, newVersion, feed] = process.argv.slice(2);
+const shownVersion = newVersion.replace(/-beta\.(\d+)$/, " beta $1"); // how people read it
 const everyone = process.env.FOR === "everyone";
 const mine = join(process.env.LOCALAPPDATA, "Deckbeard", "deckbeard.exe");
 const shared = join(process.env.ProgramFiles, "Deckbeard", "deckbeard.exe");
@@ -88,7 +89,7 @@ spawn(exe, { detached: true, stdio: "ignore" }).unref();
 let { browser, page } = await connect();
 const oldText = await text(page, "version");
 console.log("Opened:", oldText);
-assert.notEqual(oldText, `Version ${newVersion}`);
+assert.notEqual(oldText, `Version ${shownVersion}`);
 if (oldText === "Version 0.0.1 beta 1") assert.match(await page.locator("main").textContent(), /The address of your Deckbeard/);
 
 if (feed) {
@@ -109,7 +110,7 @@ if (feed) {
   assert.equal(await text(page, "version"), oldText);
   console.log("It finds a new version while it stays open");
 }
-await status(page, `Version ${newVersion} is ready`);
+await status(page, `Version ${shownVersion} is ready`);
 await page.screenshot({ path: "pictures/before-update.png" });
 
 await sleep(5000);
@@ -126,22 +127,22 @@ if (feed) {
   damaged = false;
   console.log("A damaged update is refused");
   await page.click("#check");
-  await status(page, `Version ${newVersion} is ready`);
+  await status(page, `Version ${shownVersion} is ready`);
 }
 
 await page.click("#update");
 console.log("Clicked Update now"); if (feed) await status(page, "Installing it now").catch(() => console.log("It was gone before we could read what it says"));
 await browser.close().catch(() => {});
 let now;
-for (let i = 0; i < 90 && now !== `Version ${newVersion}`; i++) {
+for (let i = 0; i < 90 && now !== `Version ${shownVersion}`; i++) {
   await sleep(1000);
   try {
     ({ browser, page } = await connect());
     now = await text(page, "version");
-    if (now !== `Version ${newVersion}`) await browser.close();
+    if (now !== `Version ${shownVersion}`) await browser.close();
   } catch {}
 }
-assert.equal(now, `Version ${newVersion}`);
+assert.equal(now, `Version ${shownVersion}`);
 assert.ok(!existsSync(join(settings, "updating.txt")), "It still thinks the update has to come");
 rmSync(join(settings, "beta.txt"), { force: true });
 // The new version only asks GitHub. Before the very first release there is nothing there, and it has to say so.

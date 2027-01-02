@@ -249,7 +249,7 @@ if (installer) {
   assert.ok(readFileSync(await download.path()).equals(readFileSync(installer)), "Not the same installer");
 }
 assert.ok((await page.getByRole("link", { name: "Tell us" }).getAttribute("href")).endsWith(`&version=${version}`));
-await page.getByText(`Version ${version}`).waitFor();
+await page.getByText(`Version ${version.replace(/-beta\.(\d+)$/, " beta $1")}`).waitFor();
 
 // Logging in again on the PC: only the name is remembered, and only when you want that.
 const logOut = async () => { await page.locator(".rail").getByRole("button", { name: "Log out" }).click(); await page.getByRole("button", { name: "Log in" }).waitFor(); };
@@ -413,7 +413,7 @@ await page.evaluate(async (now) => { const { person } = await (await fetch("api/
 await comeBack(late); await late.getByText("Your password was changed. Log in with the new one.").waitFor(); await look(late, "logged-out-why"); await late.getByLabel("Name", { exact: true }).fill("Merlin"); await late.getByLabel("Password", { exact: true }).fill(password); await late.getByRole("button", { name: "Log in" }).click(); await late.getByText(/worth about/).first().waitFor();
 await late.context().clearCookies(); await comeBack(late); await late.getByText("You're logged out on this device").waitFor(); await look(late, "logged-out-elsewhere"); await late.close();
 // On the phone the ring is above the cards.
-await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: "Won or lost", exact: true }).waitFor(); await look(phone, "phone-won-or-lost");
+await phone.locator(".ring-home .ring").waitFor(); await look(phone, "phone-ring"); await phone.getByRole("link", { name: /^See / }).tap(); await phone.getByRole("heading", { name: /^Won or lost( ?Beta)?$/ }).waitFor(); await look(phone, "phone-won-or-lost");
 
 console.log("Links to Cardmarket checked on:", [...shops].join(", "));
 await browser.close();
