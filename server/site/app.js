@@ -198,9 +198,10 @@ const isBefore = (a, b) => { const parts = (v) => { const [n, beta] = v.split("-
 function whoIsBehind() {
   const mine = window.deckbeardProgram, theirs = state.version ?? "";
   if (!/-beta/.test(mine) && isBefore(theirs, mine)) return `Your server has an older version than this program. ${state.person?.owner ? "To update it on Unraid, go to Docker, click Check for updates, and apply the update for Deckbeard." : "The person who runs it can update it."}`;
-  if (!/-beta/.test(theirs) && isBefore(mine, theirs)) return "This program has an older version than your server. Click Check for updates under Settings, General.";
+  if (!/-beta/.test(theirs) && isBefore(mine, theirs)) return "This program has an older version than your server. Click Check for updates.";
   return "";
 }
+const lookForUpdate = () => el("button", { class: "btn", type: "button", onclick: () => askProgram("look") }, "Check for updates");
 function getProgram() {
   if (typeof window.deckbeardProgram === "string") return el("button", { class: "link", type: "button", onclick: () => askProgram("server") }, "Change server");
   if (phone || program) return null;
@@ -1337,7 +1338,7 @@ function programRows() {
   const betas = el("input", { type: "checkbox", class: "tick", checked: window.deckbeardBeta, onclick(e) { e.preventDefault(); askProgram("beta"); } });
   const flip = setting("Get beta versions", "They come out early, so you can help test what's new. They can have mistakes. This is only for the PC program.", betas); flip.classList.add("flip");
   const now = () => { if (betas.isConnected) betas.checked = window.deckbeardBeta; else removeEventListener("deckbeard-program", now); }; addEventListener("deckbeard-program", () => setTimeout(now));
-  return [section("The PC program", settings("", bothVersions()[0], "It looks for a new version by itself, and tells you at the bottom of the window.", el("button", { class: "btn", type: "button", onclick: () => askProgram("look") }, "Check for updates")), flip,
+  return [section("The PC program", settings("", bothVersions()[0], "It looks for a new version by itself, and tells you at the bottom of the window.", lookForUpdate()), flip,
     settings("", bothVersions()[1], `You are on ${location.host}. ${whoIsBehind()}`.trim(), el("button", { class: "btn", type: "button", onclick: () => askProgram("server") }, "Change server")))];
 }
 /** How old the list of all Magic cards is, and a button that gets the newest one. */
@@ -1426,12 +1427,12 @@ async function accountsGroup(box) {
   const fillPeople = async () => people.replaceChildren(...(await ask("people")).map((p) => el("li", { class: "person" }, el("i", { "aria-hidden": "true" }, [...p.name][0].toUpperCase()), el("div", {}, el("b", {}, p.name), p.id === state.person.id && el("span", {}, "That's you")), el("em", {}, p.owner ? "Owner" : "Friend"), p.twostep ? el("em", { class: "on" }, "2FA is on") : false, !p.owner && helpFriend(p, fillPeople), mustUse(p))));
   const newMust = el("input", { type: "checkbox", class: "tick" });
   const friend = form("Add a friend", [el("div", { class: "pair" }, field("Their name", name), field("Their first password", pass)), el("p", { class: "hint" }, "At least 6 characters. They can change it after they log in."), el("label", { class: "check" }, newMust, "Must use two-step login")], async () => {
-    const who = { name: name.value.trim(), password: pass.value, must: newMust.checked }; await ask("people", who); flash(`${who.name} can log in now`); friend.reset(); newMust.checked = all.checked; await fillPeople(); tellFriend(who);
+    const who = { name: name.value.trim(), password: pass.value, must: newMust.checked }; await ask("people", who); friend.reset(); newMust.checked = all.checked; await fillPeople(); tellFriend(who);
   }, "plus"), sent = el("div", { class: "given tosend", role: "status" });
   /** What to send to a new friend, ready to copy. */
   const tellFriend = (who) => {
     const home = /^(localhost|\[.*\]|[^.]+|(10|127|192\.168|172\.(1[6-9]|2\d|3[01])|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\..*|.*\.(local|lan|home|home\.arpa))$/.test(location.hostname), text = `Here is your login for Deckbeard, where you can keep track of your Magic cards.\n\nOpen: ${location.origin}\nName: ${who.name}\nPassword: ${who.password}\n\nYou can choose your own password under Settings, Accounts.`;
-    sent.replaceChildren(el("h3", {}, `Send this to ${who.name}`), el("pre", {}, text), el("div", { class: "acts" }, copyButton(text)), el("p", { class: "hint" }, home ? "This address only works in your own home. Does your friend live somewhere else? Then open Deckbeard from outside first, with the address you made for it, and send that one." : "You only see the password now."));
+    sent.replaceChildren(el("h3", {}, `${who.name} can log in now. Send them this:`), el("pre", {}, text), el("div", { class: "acts" }, copyButton(text)), el("p", { class: "hint" }, home ? "This address only works in your own home. Does your friend live somewhere else? Then open Deckbeard from outside first, with the address you made for it, and send that one." : "You only see the password now."));
     sent.scrollIntoView({ block: "nearest" });
   };
   const all = el("input", { type: "checkbox", class: "tick", async onchange() {
@@ -1459,7 +1460,7 @@ async function serverGroup(box, mine) {
 function aboutGroup(box) {
   const [load, wrong, help, made] = foot.querySelectorAll("a"), tile = (a, icon, text, away = true) => { const link = a.cloneNode(); link.append(ico(icon), el("b", {}, a.textContent), el("span", {}, text), away && ico("out") || ""); return link; };
   const ours = tile(help, "help", "How things work, in plain words", false); ours.href = "#me/help";
-  box.append(el("section", { class: "box brand" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("div", {}, el("h2", {}, "Deckbeard"), el("p", {}, "All your Magic cards in one place."), mixed() ? [bothVersions().map((t) => el("span", { class: "tagged" }, t)), whoIsBehind() && el("p", { class: "note" }, whoIsBehind())] : el("span", { class: "tagged" }, foot.querySelector("span").textContent))),
+  box.append(el("section", { class: "box brand" }, el("img", { src: "wizard.webp", alt: "", width: 1000, height: 1223 }), el("div", {}, el("h2", {}, "Deckbeard"), el("p", {}, "All your Magic cards in one place."), mixed() ? [bothVersions().map((t) => el("span", { class: "tagged" }, t)), whoIsBehind() && el("div", { class: "note" }, el("p", {}, whoIsBehind()), whoIsBehind().startsWith("This program") && lookForUpdate())] : el("span", { class: "tagged" }, foot.querySelector("span").textContent))),
     el("nav", { class: "tiles", "aria-label": "About Deckbeard" }, !program && tile(load, "download", "For Windows 10 and 11", false), ours, tile(wrong, "tell", "A short form on GitHub, needs a free account"), tile(made, "github", "All the code is on GitHub, free and open")));
 }
 

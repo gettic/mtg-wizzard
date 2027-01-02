@@ -12,7 +12,8 @@ const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { date
 // "wiki 0.1.1" leaves out what's newer than that, for when it isn't out yet.
 if (what === "wiki") console.log(`What changed in each version of Deckbeard, the newest first.\n\n${all.slice(version ? all.findIndex((u) => u.version === version) : 0).filter((u) => !u.version.includes("-")).map((u) => `## ${u.version}\n\n*${day(u.day)}.* ${u.line}\n\n${list({ ...u, tech: [] }, (n) => `**${n}**`)}\n[Read the full log](https://github.com/gettic/deckbeard/releases/tag/v${u.version})\n`).join("\n")}`.trimEnd());
 else {
-  const u = all.find((x) => x.version === version);
+  // A beta without notes of its own gets those of the version it's for.
+  const u = all.find((x) => x.version === version) ?? all.find((x) => x.version === version.split("-")[0]);
   if (!u) throw new Error(`Write what's new in ${version} first, in server/app/news.json`);
-  console.log(what === "line" ? u.line : `${u.line}\n\n${list(u, (n) => `## ${n}`)}\n${near("release-notes.md").replaceAll("@VERSION@", version).replaceAll("@CALLED@", called(version))}`);
+  console.log(what === "line" ? u.line : `${version.includes("-") ? "**This is a beta, to help us test.** It can have mistakes. Do you just want to use Deckbeard? Then take the newest normal version.\n\n" : ""}${u.line}\n\n${list(u, (n) => `## ${n}`)}\n${near("release-notes.md").replaceAll("@VERSION@", version).replaceAll("@CALLED@", called(version))}`);
 }

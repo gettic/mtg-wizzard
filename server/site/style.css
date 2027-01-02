@@ -366,3 +366,4 @@ body{cursor:default}img,.ic,.ms,.cd,tr[data-i],button,.btn,.rail,.foot,.tog,.jum
 @media(min-width:1101px){.pan:not(.full) .paids .row>span:first-child{white-space:nowrap}}
 /* in a narrow panel what you won or lost has its own line, in one piece */
 @media(min-width:1101px) and (max-width:1535px){.pan:not(.full) .paids .paid{display:grid;grid-template-columns:auto 1fr;row-gap:0;padding-block:6px}.pan:not(.full) .paid>span:last-child{display:contents}.pan:not(.full) .paid b{text-align:right}.pan:not(.full) .paid :is(.ch-won,.ch-lost){grid-column:1/-1;white-space:nowrap}}
+.brand .note{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.brand .note p{flex:1 1 260px;margin:0;padding:0;border:0;color:inherit}

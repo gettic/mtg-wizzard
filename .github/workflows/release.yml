@@ -44,10 +44,12 @@ jobs:
           newest=$(printf '%s\n' "$last" "$VERSION" | tr - '~' | sort -V | tail -1 | tr '~' -)
           tags="$VERSION"; [[ $VERSION = *-* ]] || tags="$tags latest"; [ "$newest" != "$VERSION" ] || tags="$tags beta"
           echo "tags=$tags" >> "$GITHUB_ENV"
+          everyone() { docker buildx imagetools inspect ghcr.io/gettic/deckbeard:latest --format '{{.Manifest.Digest}}'; }; before=$(everyone); [ -n "$before" ]
           for t in $tags; do
             docker tag deckbeard "ghcr.io/gettic/deckbeard:$t"
             docker push "ghcr.io/gettic/deckbeard:$t"
           done
+          if [[ $VERSION = *-* ]]; then [ "$(everyone)" = "$before" ]; fi   # whoever doesn't want betas notices nothing
       - name: Publish the PC program
         run: |
           node .github/notes.mjs release "$VERSION" > notes.md
@@ -77,6 +79,7 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}; sleep 330   # GitHub keeps the old file for five minutes
           [ "$(gh release view --json tagName -q .tagName)" != "v$v" ]
+          normal=$(curl -fsSL "https://github.com/$GH_REPO/releases/latest/download/latest.json" | jq -r .version); echo "A program without betas gets $normal"; [[ $normal != *-* ]]
           curl -fsS https://raw.githubusercontent.com/gettic/deckbeard/feed/beta.json -o beta.json; [ "$(jq -r .version beta.json)" = "$v" ]
           curl -fsSL "$(jq -r '.platforms["windows-x86_64"].url' beta.json)" -o beta.exe
           gh release download "v$v" --pattern '*-setup.exe' --output tested.exe; cmp beta.exe tested.exe
