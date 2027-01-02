@@ -54,7 +54,8 @@ function Go($x, $y) { [void][B]::SetCursorPos([int]$x, [int]$y); Start-Sleep -Mi
 function Press($f) { [B]::mouse_event($f, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60 }
 function Click { Press 2; Press 4 }
 function Drag($x1, $y1, $x2, $y2) { Go $x1 $y1; Press 2; for ($n = 1; $n -le 20; $n++) { Go ($x1 + ($x2 - $x1) * $n / 20) ($y1 + ($y2 - $y1) * $n / 20) }; Start-Sleep -Milliseconds 500; Press 4; Start-Sleep -Milliseconds 900 }
-function Key($k, [switch]$Alt) { if ($Alt) { [B]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero) }; [B]::keybd_event($k, 0, 0, [UIntPtr]::Zero); [B]::keybd_event($k, 0, 2, [UIntPtr]::Zero); if ($Alt) { [B]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero) }; Start-Sleep -Milliseconds 800 }
+function Key($k, [switch]$Alt) { if ($Alt) { [B]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 90 }; [B]::keybd_event($k, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 60; [B]::keybd_event($k, 0, 2, [UIntPtr]::Zero); if ($Alt) { Start-Sleep -Milliseconds 60 }; if ($Alt) { [B]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero) }; Start-Sleep -Milliseconds 800 }
+function Menu { for ($n = 0; $n -lt 30; $n++) { if ([B]::Menu()) { return $true }; Start-Sleep -Milliseconds 100 }; $false }   # a busy machine needs a moment
 function Button($n) { $i = Inside; $s = Scale; [pscustomobject]@{ X = $i.X + $i.W - ($n + 0.5) * 46 * $s; Y = $i.Y + 18 * $s } }   # 0 close, 1 maximize, 2 minimize
 function Part($x, $y) { $p = New-Object B+P; $p.X = [int]$x; $p.Y = [int]$y; $at = [B]::WindowFromPoint($p); [int][B]::SendMessage($at, 0x84, [IntPtr]::Zero, [IntPtr](($p.Y -shl 16) -bor ($p.X -band 0xFFFF))) }
 function Normal { [void][B]::ShowWindow($h, 9); [void][B]::SetWindowPos($h, [IntPtr]-1, 200, 120, 1100, 720, 0); [void][B]::SetForegroundWindow($h); Go 700 500; Start-Sleep -Milliseconds 900 }
@@ -103,8 +104,8 @@ $b = Box; Drag ($b.L + 3) 500 ($b.L - 57) 500; $c = Box; Check ($c.L -eq $b.L - 
 $b = Box; Drag 700 ($b.T + 2) 700 ($b.T - 48); $c = Box; Check ($c.T -eq $b.T - 50 -and $c.B -eq $b.B) 'pulling the top edge'
 $b = Box; Drag 700 ($b.B - 4) 700 ($b.B + 36); $c = Box; Check ($c.B -eq $b.B + 40) 'pulling the bottom edge'
 
-Normal; Go 700 700; Key 0x20 -Alt; Check ([B]::Menu()) 'Alt and the space bar open the menu'; Shot "$name-menu"; Key 0x1B; Key 0x1B
-$i = Inside; Go ($i.X + 400) ($i.Y + 18); Press 8; Press 16; Start-Sleep -Milliseconds 700; Check ([B]::Menu()) 'the right mouse button opens the menu'; Shot "$name-right-click"; Key 0x1B
+Normal; Go 700 700; Key 0x20 -Alt; Check (Menu) 'Alt and the space bar open the menu'; Shot "$name-menu"; Key 0x1B; Key 0x1B
+$i = Inside; Go ($i.X + 400) ($i.Y + 18); Press 8; Press 16; Start-Sleep -Milliseconds 700; Check (Menu) 'the right mouse button opens the menu'; Shot "$name-right-click"; Key 0x1B
 $at = Button 2; Go $at.X $at.Y; Click; Start-Sleep 1; Check ([B]::IsIconic($h)) 'the minimize button'; [void][B]::ShowWindow($h, 9); Start-Sleep 1
 
 # Bigger letters in Windows: 125 and 150 %. Windows can't do that on every machine, so then it says so.
