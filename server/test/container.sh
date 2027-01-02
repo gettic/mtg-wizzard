@@ -73,8 +73,10 @@ run Cards 21993; ready 21993
 curl -fsS http://127.0.0.1:21993/api/state | grep '"first":false'
 docker rm -f Cards > /dev/null
 
-say "Updating the real 0.1.0 with cards in it: every card is still there, and it made a copy first"
-sudo umount "$work/share"; new=$image; image=ghcr.io/gettic/deckbeard:0.1.0; work=$(mktemp -d); mkdir "$work/share" "$work/config"; sudo chown 99:100 "$work/share" "$work/config"
+sudo umount "$work/share"; new=$image
+for old in 0.1.0 "${OLD:-0.1.3}"; do # the first one with cards, and the one that most people update from
+say "Updating the real $old with cards in it: every card is still there, and it made a copy first"
+image=ghcr.io/gettic/deckbeard:$old; work=$(mktemp -d); mkdir "$work/share" "$work/config"; sudo chown 99:100 "$work/share" "$work/config"
 go() { curl -fsS -b "$work/jar" -c "$work/jar" -H 'X-Deckbeard: 1' -H 'Content-Type: application/json' "http://127.0.0.1:21995/api/$1" ${2:+-d "$2"}; }
 run Old 21995; ready 21995
 for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; sleep 1; done
@@ -84,5 +86,6 @@ for kind in '1","finish":"nonfoil","condition":"NM","quantity":4' '5","finish":"
 before=$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]'); docker stop -t 10 Old > /dev/null; docker rm Old > /dev/null
 image=$new; run Old 21995; ready 21995
 for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; sleep 1; done
-[ "$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')" = "$before" ]; [ "$(go money | jq -c '[.cards,.rest]')" = "[7,7]" ]; docker exec Old test -s /data/before-update-2.db
+[ "$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')" = "$before" ]; [ "$(go money | jq -c '[.cards,.rest]')" = "[7,7]" ]; docker exec Old sh -c 'ls -l /data/before-update-*.db' | tee /dev/stderr | awk '$5 > 0 { ok = 1 } END { exit !ok }'
 docker rm -f Old > /dev/null
+done
