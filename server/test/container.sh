@@ -83,9 +83,13 @@ for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; s
 code=$(docker logs Old 2>&1 | grep -oE '\b[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}\b' | tail -1)
 go first "{\"code\":\"$code\",\"name\":\"Merlin\",\"password\":\"a long enough password\"}" > /dev/null
 for kind in '1","finish":"nonfoil","condition":"NM","quantity":4' '5","finish":"foil","condition":"PL","quantity":2' '8","finish":"nonfoil","condition":"NM","quantity":1'; do go cards "{\"lang\":\"en\",\"printing\":\"00000000-0000-4000-8000-00000000000$kind}" > /dev/null; done
-before=$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]'); docker stop -t 10 Old > /dev/null; docker rm Old > /dev/null
+before=$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')
+# 0.1.0 didn't know yet what you paid, so there all 7 cards have no price. Later versions know it, and it has to stay the same.
+paid() { go money | jq -cS '[.cards,.spent,.worth,.spentfor,.beganfor,.packed,.rest,(.purchases|length)]'; }
+if [ "$old" = 0.1.0 ]; then money=""; else money=$(paid); echo "Before: $money"; fi; docker stop -t 10 Old > /dev/null; docker rm Old > /dev/null
 image=$new; run Old 21995; ready 21995
 for _ in $(seq 60); do go state | grep '"state":"ready"' > /dev/null && break; sleep 1; done
-[ "$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')" = "$before" ]; [ "$(go money | jq -c '[.cards,.rest]')" = "[7,7]" ]; docker exec Old sh -c 'ls -l /data/before-update-*.db' | tee /dev/stderr | awk '$5 > 0 { ok = 1 } END { exit !ok }'
+[ "$(go cards | jq -S '[.rows[]|[.name,.finish,.condition,.quantity,.price]]')" = "$before" ]; echo "The cards are the same"; echo "After: $(paid)"
+if [ "$old" = 0.1.0 ]; then [ "$(go money | jq -c '[.cards,.rest]')" = "[7,7]" ]; else [ "$(paid)" = "$money" ]; fi; docker exec Old sh -c 'ls -l /data/before-update-*.db' | tee /dev/stderr | awk '$5 > 0 { ok = 1 } END { exit !ok }'
 docker rm -f Old > /dev/null
 done
