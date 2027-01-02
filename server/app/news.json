@@ -5,60 +5,50 @@
     "line": "Easier to use, and nothing half finished.",
     "new": [
       "**What's new** after each update, like you read now. All earlier versions are under Settings.",
-      "**Help** inside Deckbeard, in plain words, under Settings.",
+      { "text": "**Help** inside Deckbeard, in plain words, under Settings.", "top": 2 },
       "A button under Settings that gets the newest list of Magic cards and prices.",
-      "Cards glide to their place when you pick or add one, and foil cards catch the light. Turn it off under Settings, Theme.",
-      "In the PC program, updates and your server are under Settings now. The top bar, with the close button, is now part of Deckbeard.",
-      {
-        "owner": "Add a friend, and you get a message that's ready to send, with the address and the login."
-      },
-      {
-        "owner": "Betas: try what's new early, in a second Deckbeard with its own cards."
-      },
-      {
-        "owner": "Encrypted on the same port, for a proxy that wants https all the way to your server."
-      }
+      { "text": "Cards glide to their place when you pick or add one, and foil cards catch the light. Turn it off under Settings, Theme.", "top": 5 },
+      { "text": "In the PC program, updates and your server are under Settings now. The top bar, with the close button, is now part of Deckbeard.", "top": 3, "only": "pc" },
+      { "text": "Add a friend, and you get a message that's ready to send, with the address and the login.", "only": "owner", "top": 4 },
+      { "text": "Betas: try what's new early, in a second Deckbeard with its own cards.", "only": "owner" },
+      { "text": "Encrypted on the same port, for a proxy that wants https all the way to your server.", "only": "owner" }
     ],
     "better": [
-      "The big card glows in its own color now. Do you like dark grey better? Pick it again with the small palette in the corner of the big card.",
+      { "text": "The big card glows in its own color now. Do you like dark grey better? Pick it again with the small palette in the corner of the big card.", "top": 1 },
       "The button on Add cards says **Add to collection**, and Cardmarket is a real button there too.",
-      "You see it when something is saved.",
-      {
-        "owner": "Choose for each person who must use two-step login. If everyone had to before, that stays."
-      },
+      { "text": "You see it when something is saved.", "top": 8 },
+      { "text": "Choose for each person who must use two-step login. If everyone had to before, that stays.", "only": "owner" },
       "A disk that has to wake up no longer stops Deckbeard for everyone, and you see what it's waiting for.",
       "The way back is a real button, and stays in view when you scroll.",
       "What opens with a double click closes with one too.",
-      "You can look at the password you're typing.",
+      { "text": "You can look at the password you're typing.", "top": 9 },
       "Forgot your password? The page now only says what you need to do.",
       "Add cards shows you how it works, and stays calm while you type.",
-      "Won or lost is in the menu on your phone.",
+      { "text": "Won or lost is in the menu on your phone.", "top": 6, "only": "phone" },
       "Words that were hard to understand are now plain.",
       "You can still mark and copy text, now in our own color. Cards, buttons and menus can't be marked any more.",
-      "The PC program feels like a program: no browser menu, **Ctrl** and **F** goes to the search box, and **Ctrl** with **+** and **-** makes everything bigger or smaller.",
+      { "text": "The PC program feels like a program: no browser menu, **Ctrl** and **F** goes to the search box, and **Ctrl** with **+** and **-** makes everything bigger or smaller.", "only": "pc" },
       "Before you go to Cardmarket the first time, you hear that it may ask you to log in there.",
       "Everything fits in a smaller window too. The wizard only gets the room that's left.",
       "Wrong version?, Undo and the like are real buttons now.",
       "A few cards have no page of their own on Cardmarket. Their button says Search Cardmarket now.",
-      "The PC program shows both versions, its own and your server's, and tells you when one of them is behind.",
+      { "text": "The PC program shows both versions, its own and your server's, and tells you when one of them is behind.", "only": "pc" },
       "Forgot to fill something in? Deckbeard says so under the field."
     ],
     "fixed": [
       "A double click beside a card turned the whole card blue.",
       "As a list, My cards could scroll away into an empty page.",
       "Scroll bars that did nothing.",
-      "Big empty areas in Settings on a wide screen.",
-      "On your phone, a button covered the prices in the list, and long names were cut off.",
-      "On your phone, the price covered the word Foil, and the round button covered the last card.",
+      { "text": "Big empty areas in Settings on a wide screen.", "only": "pc" },
+      { "text": "On your phone, a button covered the prices in the list, and long names were cut off.", "only": "phone", "top": 7 },
+      { "text": "On your phone, the price covered the word Foil, and the round button covered the last card.", "only": "phone" },
       "The day you added a card could be wrong just after midnight.",
       "The big card jumped when you clicked from card to card. Now it has one place and one size.",
-      "When you made a small window big, the cards kept their small look.",
-      "My cards had two scroll bars next to each other.",
+      { "text": "When you made a small window big, the cards kept their small look.", "only": "pc" },
+      { "text": "My cards had two scroll bars next to each other.", "only": "pc" },
       "A double click on the big card closed it right away.",
-      "Under Settings, the texts were squeezed on a full HD screen.",
-      {
-        "owner": "When your collection is damaged, you always get the page that helps, and Deckbeard keeps running."
-      }
+      { "text": "Under Settings, the texts were squeezed on a full HD screen.", "only": "pc" },
+      { "text": "When your collection is damaged, you always get the page that helps, and Deckbeard keeps running.", "only": "owner" }
     ],
     "tech": [
       "Port 21993 answers both http and https. The certificate is made by the server itself, in `/config/https.pem`, and renewed before it ends. Your proxy has to accept a certificate it doesn't know.",
@@ -108,9 +98,7 @@
       "A password needs 6 characters instead of 10.",
       "Save your backup codes as a text file.",
       "The PC program is one window, and no longer closes and opens again when you go to your cards.",
-      {
-        "owner": "No code from the log for the first login, when you're at home."
-      }
+      { "text": "No code from the log for the first login, when you're at home.", "only": "owner" }
     ],
     "fixed": [
       "Cards opened on one color only. It now always shows all your cards.",
@@ -129,9 +117,7 @@
       "See about what your cards are worth on Cardmarket.",
       "Two-step login, with 6 digits from your phone.",
       "Choose your own colors under Settings.",
-      {
-        "owner": "A backup of everyone's cards every day."
-      }
+      { "text": "A backup of everyone's cards every day.", "only": "owner" }
     ],
     "better": [],
     "fixed": []
@@ -156,12 +142,8 @@
     "day": "2027-01-01",
     "line": "Open it safely from outside your home.",
     "new": [
-      {
-        "owner": "Use Tailscale works on Unraid. So you can open Deckbeard from outside, without opening anything in your router."
-      },
-      {
-        "owner": "A simple text editor, nano, in the container's terminal."
-      }
+      { "text": "Use Tailscale works on Unraid. So you can open Deckbeard from outside, without opening anything in your router.", "only": "owner" },
+      { "text": "A simple text editor, nano, in the container's terminal.", "only": "owner" }
     ],
     "better": [],
     "fixed": []
@@ -172,9 +154,7 @@
     "line": "Another port, so it doesn't get in the way of other programs.",
     "new": [],
     "better": [
-      {
-        "owner": "The server uses port 21993 instead of 8080, which many other programs use."
-      }
+      { "text": "The server uses port 21993 instead of 8080, which many other programs use.", "only": "owner" }
     ],
     "fixed": []
   },

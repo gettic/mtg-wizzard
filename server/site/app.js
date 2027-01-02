@@ -392,7 +392,9 @@ function bigCard(cards, i, closed, small) {
   const draw = () => { const c = cards[i]; art.replaceChildren(picture(c.printing ?? c.id, c.name, c.picture, c.name)); says.textContent = [c.name, place(c), c.variant, c.released?.slice(0, 4)].filter(Boolean).join(" · "); };
   const step = (by) => { if (!cards[i + by]) return; i += by; draw(); };
   const end = () => { box.close(); box.remove(); closed?.(i); if (from?.isConnected) from.focus({ preventScroll: true }); };
-  box.addEventListener("click", (e) => { if (performance.now() - since < 450 && !e.target.closest(".x")) return; if (!moved) shut(); moved = false; }); // the second click of a double click doesn't close what the first one opened box.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
+  // the second click of a double click doesn't close what the first one opened
+  box.addEventListener("click", (e) => { if (performance.now() - since < 450 && !e.target.closest(".x")) return; if (!moved) shut(); moved = false; });
+  box.addEventListener("cancel", (e) => { e.preventDefault(); history.back(); });
   box.addEventListener("keydown", (e) => { const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (by) { e.preventDefault(); step(by); } });
   box.addEventListener("touchstart", (e) => { moved = false; start = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
   box.addEventListener("touchend", (e) => { if (!start) return; const t = e.changedTouches[0], x = t.clientX - start[0], y = t.clientY - start[1]; start = null; if (Math.max(Math.abs(x), Math.abs(y)) > 20) { moved = true; setTimeout(() => { moved = false; }, 400); } if (Math.abs(x) > 50 && Math.abs(x) > 1.5 * Math.abs(y)) step(x < 0 ? 1 : -1); else if (y > 80) shut(); }, { passive: true });
@@ -949,7 +951,7 @@ async function addPage(mine) {
   let watch = null;
   function drawFound() {
     const lines = view() === "list", item = (c, i) => { const cost = c.least == null ? "No price" : `${c.fits > 1 ? "from " : ""}${price(c.least)}`, what = looksOf(c) ?? many(c.fits, "version", "versions"), said = [what].flat(Infinity).map((w) => w?.textContent ?? w).filter(Boolean).join("");
-      if (small.matches && !lines) return el("li", { class: "cd tile", role: "option", "data-i": i, tabIndex: -1, "aria-selected": "false", "aria-label": `${c.as ? `${c.as}, ` : ""}${c.name}, ${said}, ${cost}` }, onCard(picture(c.id, c.name, c.picture), null, c.least == null ? null : `${c.fits > 1 ? "from " : ""}${short(c.least)}`), el("p", { class: "st nm" }, c.as || c.name), el("p", { class: "sp" }, c.as ? c.name : what));
+      if (small.matches && !lines) return el("li", { class: "cd tile", role: "option", "data-i": i, tabIndex: -1, "aria-selected": "false", "aria-label": `${c.as ? `${c.as}, ` : ""}${c.name}, ${said}, ${cost}` }, onCard(picture(c.id, c.name, c.picture), null, c.least == null ? null : `${c.fits > 1 ? "from " : ""}${short(c.least)}`), el("p", { class: `st nm${/\S{16}/.test(c.name) ? " wide" : ""}` }, c.as || c.name), el("p", { class: "sp" }, c.as ? c.name : what));
       return el("li", { class: "cd", role: "option", "data-i": i, tabIndex: -1, "aria-selected": "false", "aria-label": `${c.as ? `${c.as}, ` : ""}${c.name}, ${said}, ${cost}` }, picture(c.id, c.name, c.picture), el("p", { class: "a" }, el("span", { class: "set nm", title: c.name }, c.as || c.name)), el("p", { class: "b" }, el("span", {}, c.as ? c.name : what), el("b", { class: c.least == null ? "no" : "" }, cost))); };
     old(false); sifted.hide(); info.textContent = START; over.hidden = false; toFound.hidden = true; title.textContent = found.q ? `Cards with “${found.q}”` : `Cards ${inside(found.set)}`;
     number.textContent = `${many(found.total, "card", "cards")}${found.q && found.set ? ` ${inside(found.set)}` : ""}.${found.guess?.length ? "" : found.total === 1 ? ` ${small.matches ? "Tap" : "Click"} it to see its versions.` : found.total ? ` ${small.matches ? "Tap" : "Click"} one to see its versions.` : found.q ? " Try another word, or look in all sets." : " Check the set and the number."}`; tell(number.textContent);
@@ -1182,7 +1184,7 @@ function dayField(label, value) {
 const purchaseBox = (u) => ontop(u ? "Change this purchase" : "New purchase", (done) => {
   const set = el("input", { maxLength: 80, autocomplete: "off", value: u?.setname ?? "", placeholder: "Such as Foundations" }); let all = [];
   ask("sets").then((got) => { all = got; if (document.activeElement === set && set.value) set.dispatchEvent(new Event("input")); }, () => {});
-  const setField = suggest(field("Which set?", set), set, (text) => { const w = text.toLowerCase().trim(), at = (s) => { const n = s.setname.toLowerCase(); return s.setcode === w ? 0 : n.startsWith(w) ? 1 : ` ${n}`.includes(` ${w}`) ? 2 : n.includes(w) ? 3 : 9; }; return (w ? all.map((s) => [at(s), s]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, s]) => s) : all).slice(0, 20).map((s) => ({ value: s.setname, show: [el("div", { class: "setrow" }, setSign(s.setcode), el("div", {}, s.setname)), el("span", {}, s.year)] })); });
+  const setField = suggest(field("Which set?", set), set, (text) => { const w = text.toLowerCase().trim(), at = (s) => { const n = s.setname.toLowerCase(); return s.setcode === w || n === w ? 0 : n.startsWith(w) ? 1 : ` ${n}`.includes(` ${w}`) ? 2 : n.includes(w) ? 3 : 9; }; return (w ? all.map((s) => [at(s), s]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0]).map(([, s]) => s) : all).slice(0, 20).map((s) => ({ value: s.setname, show: [el("div", { class: "setrow" }, setSign(s.setcode), el("div", {}, s.setname)), el("span", {}, s.year)] })); });
   const setNow = () => { const t = set.value.trim().toLowerCase(); if (!t) return ""; if (u?.setname?.toLowerCase() === t) return u.setcode; const s = all.find((s) => s.setname.toLowerCase() === t || s.setcode === t); if (!s) throw new Error("Choose the set from the list, or leave it empty."); return s.setcode; };
   const number = (value, max) => el("input", { type: "number", min: 0, max, inputMode: "numeric", value: value || "", placeholder: "Not filled in" }), shop = el("input", { maxLength: 60, autocomplete: "off", value: u?.shop ?? "" }), boosters = number(u?.boosters, 9999), others = number(u?.others, 99999);
   const now = new Date(), what = choose(PACKS, u?.kind ?? "box"), name = el("input", { required: true, maxLength: 60, value: u?.name ?? "", autocomplete: "off", placeholder: "Such as Foundations box" }), when = dayField("Bought on", u?.day ?? new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
@@ -1468,12 +1470,16 @@ function aboutGroup(box) {
 const fullLog = (version) => el("a", { class: "link", href: `https://github.com/gettic/deckbeard/releases/tag/v${version}`, target: "_blank", rel: "noopener noreferrer" }, "Read the full log on GitHub", ico("out"));
 /** **Bold** words, and nothing else. */
 const withBold = (text) => text.split(/\*\*(.+?)\*\*/).map((t, i) => i % 2 ? el("b", {}, t) : t);
-const newsOf = (u) => [["new", "New"], ["better", "Better"], ["fixed", "Fixed"]].filter(([k]) => u[k].length).map(([k, name]) => [el("h3", {}, name), el("ul", { class: "news" }, u[k].map((t) => el("li", {}, withBold(t))))]);
-/** Once after an update, for each person. */
+const KINDS = [["new", "New"], ["better", "Better"], ["fixed", "Fixed"]], forHere = (t) => t.only !== (phone ? "pc" : "phone"), points = (list) => el("ul", { class: "news" }, list.map((t) => el("li", {}, withBold(t.text))));
+const newsOf = (u) => KINDS.map(([k, name]) => [name, u[k].filter(forHere)]).filter(([, list]) => list.length).map(([name, list]) => [el("h3", {}, name), points(list)]);
+/** The five best things of a version. An older version doesn't say which those are, so then it's the first five. */
+const bestOf = (u) => { const all = KINDS.flatMap(([k]) => u[k]).filter(forHere), best = all.filter((t) => t.top).sort((a, b) => a.top - b.top); return (best.length ? best : all).slice(0, 5); };
+/** Once after an update, for each person: the best of the newest version. The rest is under Settings. */
 async function whatsNew(all) {
   ask("news", {}).catch(() => {});
-  await ontop(all.length === 1 ? `What's new in ${plainVersion(all[0].version)}` : "What's new", (done) => el("div", { class: "whatsnew" }, all.map((u) => [all.length > 1 && el("h2", {}, plainVersion(u.version)), el("p", { class: "hint" }, u.line), newsOf(u)]),
-    el("div", { class: "acts" }, el("button", { class: "btn p", type: "button", onclick: () => done() }, "Close"), fullLog(state.version)), el("p", { class: "hint" }, "You can read this again under Settings, What's new.")));
+  const u = all[0], more = await ontop(`What's new in ${plainVersion(u.version)}`, (done) => el("div", { class: "whatsnew" }, el("p", { class: "hint" }, u.line), points(bestOf(u)),
+    el("div", { class: "acts" }, el("button", { class: "btn p", type: "button", onclick: () => done() }, "Close"), el("button", { class: "btn", type: "button", onclick: () => done(true) }, "See everything"))));
+  if (more) location.hash = "#me/news";
 }
 async function newsGroup(box, mine) {
   const all = await ask("news"); if (mine !== page) return;

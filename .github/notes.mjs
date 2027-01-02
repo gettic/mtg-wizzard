@@ -6,7 +6,7 @@ const near = (f) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), "ut
 const all = JSON.parse(near("../server/app/news.json")), [what, version] = process.argv.slice(2);
 const KINDS = [["new", "New"], ["better", "Better"], ["fixed", "Fixed"], ["tech", "Technical"]];
 const called = (v) => v.replace(/-beta\.(\d+)$/, " beta $1");
-const list = (u, title) => KINDS.filter(([k]) => u[k]?.length).map(([k, name]) => `${title(name)}\n\n${u[k].map((t) => `- ${t.owner ? `${t.owner} *(for who runs the server)*` : t}`).join("\n")}\n`).join("\n");
+const list = (u, title) => KINDS.filter(([k]) => u[k]?.length).map(([k, name]) => `${title(name)}\n\n${u[k].map((t) => `- ${t.text ?? t}${t.only === "owner" ? " *(for who runs the server)*" : ""}`).join("\n")}\n`).join("\n");
 for (const u of all) if (!u.line || !u.day || !KINDS.some(([k]) => u[k]?.length)) throw new Error(`The notes of ${u.version} aren't finished`);
 const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
 // "wiki 0.1.1" leaves out what's newer than that, for when it isn't out yet.

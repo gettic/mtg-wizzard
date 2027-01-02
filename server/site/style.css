@@ -240,6 +240,7 @@ em.on{padding:2px 9px;border:1px solid #4d6b43;border-radius:4px;color:#a9cf97;f
 .door .box>.note{padding:12px 16px;border-left:3px solid var(--red);background:#1e1614;color:var(--text)}.nw{color:inherit!important;font-size:inherit!important}.tile .big{font-size:34px}
 @media(max-width:1100px){.nums{justify-content:flex-start;gap:12px 28px}.tile .big{font-size:28px}}
 .way{font-style:normal}
+.ontop{--under:26px}@media(max-width:1100px){.ontop{--under:20px}}
 /* long names, huge numbers and narrow screens */
 .ti h1{white-space:nowrap}.ti.back h1,.settings .ti h1{white-space:normal}.me b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .step b{width:auto;min-width:38px;padding:0 5px}.cop>.hint:empty{display:none}.cop:last-child{border-bottom:0;padding-bottom:0}
@@ -336,7 +337,7 @@ main:not(.picking) .left:not(.adds) .cd.tile[aria-selected=true]:not(:focus-visi
 main:focus,main:focus-visible{outline:0}
 input[type=number]{appearance:textfield}input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{display:none}
 .eyed{position:relative}.eyed input{padding-right:52px}.look{position:absolute;right:1px;top:50%;display:grid;place-items:center;width:46px;height:44px;transform:translateY(-50%);color:var(--dim);font-size:18px}.look:hover{color:var(--text)}
-.label{display:block;margin-bottom:7px;font-size:15px;font-weight:600}.dates{display:grid;grid-template-columns:68px minmax(0,1fr) 84px;gap:6px}.dates select{height:46px;padding:0 24px 0 10px;background-position:right 8px center}.ontop .names ul{left:0;right:0;width:auto;max-height:236px}.ontop .whatsnew>.acts{position:sticky;bottom:-24px;margin-bottom:-8px;padding:14px 0 18px;border-top:1px solid var(--line);background:var(--box)}
+.label{display:block;margin-bottom:7px;font-size:15px;font-weight:600}.dates{display:grid;grid-template-columns:68px minmax(0,1fr) 84px;gap:6px}.dates select{height:46px;padding:0 24px 0 10px;background-position:right 8px center}.ontop .names ul{left:0;right:0;width:auto;max-height:236px}.ontop .whatsnew>.acts{position:sticky;bottom:calc(-1*var(--under,24px));margin-bottom:calc(-1*var(--under,24px));padding:14px 0 var(--under,24px);border-top:1px solid var(--line);background:var(--box)}
 details summary{display:flex;align-items:center;gap:12px;min-height:50px;font-size:16.5px;font-weight:600;cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}details summary::before{content:"";flex:none;width:13px;height:13px;background:var(--red);mask:url(icons/next.svg) center/contain no-repeat;transition:transform .15s}details[open]>summary::before{transform:rotate(90deg)}
 .asks details{border-top:1px solid var(--line)}.asks details p{max-width:760px;padding:0 0 18px 25px;color:var(--dim);line-height:1.55}.sets .asks{padding-bottom:8px}.mine{border-top:1px solid var(--line)}.mine .key{margin-top:10px}.door .box .asks{padding:0;border:0;background:none}.door .asks h2{display:none}
 .sets .box>.acts{margin:14px 0 22px}.acts{align-items:center}.tosend:not(:empty){margin:22px 0 0;padding:20px 0 0;border-top:1px solid var(--line);color:var(--text);scroll-margin-bottom:24px}.tosend h3{font-size:19px;color:var(--text)}@media(max-width:600px){.person>div:not(.given){flex:1 1 150px}.person>.btn{order:1;margin-left:54px}.person>.musts{order:2}.person>.given{order:3}}.given pre{margin:12px 0;padding:16px 18px;border:1px solid var(--edge);border-radius:4px;background:var(--well);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.given:empty{display:none}.box>.given{padding-bottom:20px}
@@ -365,5 +366,10 @@ body{cursor:default}img,.ic,.ms,.cd,tr[data-i],button,.btn,.rail,.foot,.tog,.jum
 .hold form+.btn{justify-self:stretch;margin-top:10px}@media(max-width:1100px){.hold form+.btn{grid-column:1/-1;margin-top:0}}
 @media(min-width:1101px){.pan:not(.full) .paids .row>span:first-child{white-space:nowrap}}
 /* in a narrow panel what you won or lost has its own line, in one piece */
-@media(min-width:1101px) and (max-width:1535px){.pan:not(.full) .paids .paid{display:grid;grid-template-columns:auto 1fr;row-gap:0;padding-block:6px}.pan:not(.full) .paid>span:last-child{display:contents}.pan:not(.full) .paid b{text-align:right}.pan:not(.full) .paid :is(.ch-won,.ch-lost){grid-column:1/-1;white-space:nowrap}}
+@media(min-width:1101px) and (max-width:1535px){.pan:not(.full) .paids .paid{display:grid;grid-template-columns:auto 1fr;row-gap:0;padding-block:6px}.pan:not(.full) .paid>span:last-child{display:contents}.pan:not(.full) .paid b{text-align:right}.pan:not(.full) .paid :is(.ch-won,.ch-lost,.ch-even){grid-column:1/-1;white-space:nowrap}}
 .brand .note{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}.brand .note p{flex:1 1 260px;margin:0;padding:0;border:0;color:inherit}
+.whatsnew>.hint+.news{margin-top:16px}
+/* one very long word goes on in the next line */
+.nm{overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 6 4}
+@media(max-width:560px){.cd .nm,tr .nm{-webkit-line-clamp:3!important}}
+@media(max-width:560px){.cd.tile .st.nm.wide,.scrolls .vs.grid .tile .st.nm.wide{font-size:11.5px;letter-spacing:-.01em}}
