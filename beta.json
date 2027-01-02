@@ -1,0 +1,11 @@
+{
+  "version": "0.1.4",
+  "notes": "Easier to use, and nothing half finished.",
+  "pub_date": "2027-01-02T20:41:20Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVRTnJFYWlETHp0MFBUWWcwSkZOTjY0b2pDb0tMRk5jMFdubHo5N01KN2lNZHJCNGpBMEtWc1UzeXlXalFVaEJpTFJIQmJzUHFLaDlJRk1PRWxOK3JsZUw3VmtZM3AwNndjPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4OTIyNDgwCWZpbGU6RGVja2JlYXJkXzAuMS40X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuNAp6RHpXTVA1SmdPM25DL1k4UWx5RmRleWsyWUpjVlRSQUtzWCtQbzFGRWEwSEVBWDBjQjd2RVdxTnB5Z0dlSm5LMDVBZFVqVXVlRlRGcFZqSTkxczhCdz09Cg==",
+      "url": "https://github.com/gettic/deckbeard/releases/download/v0.1.4/Deckbeard-0.1.4-setup.exe"
+    }
+  }
+}
