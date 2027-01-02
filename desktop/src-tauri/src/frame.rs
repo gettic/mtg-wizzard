@@ -52,32 +52,46 @@ pub fn open(app: &AppHandle) {
             *NOW.lock().unwrap() = Some(f);
             *KEPT.lock().unwrap() = Some(f);
         }
-        if f.full {
-            let _ = window.maximize();
-        }
+    }
+    // Without a size from before, it's the one the program starts with. Otherwise a window that's maximized right away has no size to go back to.
+    let mut now = NOW.lock().unwrap();
+    if now.is_none() {
+        *now = frame(&window, false);
+    }
+    drop(now);
+    if kept.is_some_and(|f| f.full) {
+        let _ = window.maximize();
     }
     let _ = window.show();
     let _ = window.set_focus();
+}
+
+fn frame(window: &Window, full: bool) -> Option<Frame> {
+    let (at, size) = (window.outer_position().ok()?, window.inner_size().ok()?);
+    Some(Frame {
+        x: at.x,
+        y: at.y,
+        width: size.width,
+        height: size.height,
+        full,
+    })
 }
 
 pub fn changed(window: &Window) {
     if window.is_minimized().unwrap_or(true) || !window.is_visible().unwrap_or(false) {
         return;
     }
+    #[cfg(windows)]
+    let full = crate::edge::full(window.app_handle());
+    #[cfg(not(windows))]
     let full = window.is_maximized().unwrap_or(false);
-    let (Ok(at), Ok(size)) = (window.outer_position(), window.inner_size()) else {
+    let Some(new) = frame(window, full) else {
         return;
     };
     let mut now = NOW.lock().unwrap();
     *now = Some(match *now {
         Some(before) if full => Frame { full, ..before },
-        _ => Frame {
-            x: at.x,
-            y: at.y,
-            width: size.width,
-            height: size.height,
-            full,
-        },
+        _ => new,
     });
 }
 

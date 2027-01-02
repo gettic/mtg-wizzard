@@ -278,6 +278,11 @@ pub fn on_top(app: &AppHandle) {
 }
 
 /// The size of what's inside. Tauri would add room for the bar of Windows, and the window would grow at each start.
+/// Filling the whole screen, asked from Windows itself. While a window grows, is_maximized() still says no.
+pub fn full(app: &AppHandle) -> bool {
+    main_window(app).is_some_and(|window| unsafe { IsZoomed(window) } != 0)
+}
+
 pub fn resize(app: &AppHandle, width: u32, height: u32) {
     let Some(window) = main_window(app) else {
         return;

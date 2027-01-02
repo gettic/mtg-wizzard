@@ -351,6 +351,10 @@ assert.equal(await text(page, "wait-where"), "http://127.0.0.1:21993/"); assert.
 await sleep(500); assert.equal(size(), left, "The window isn't where you left it"); await shot("not-answering"); if (!everyone) bar("bar-no-server", "-Quick"); await page.click("#other"); assert.ok(await page.locator("#address").isVisible());
 await again(); await page.waitForFunction(() => !document.getElementById("wait-do").hidden, null, { timeout: 60000 }); server = serve(); await cardsPage();
 console.log("It says so when your server is off, opens by itself when it's back, and the window is where you left it");
+// Closed while it fills the screen: it opens like that again, and still knows its own size.
+const command = (c) => windows(`[void][W]::PostMessage($h, 0x112, [IntPtr]${c}, [IntPtr]0)`); // what the buttons at the top ask Windows
+command("0xF030"); await sleep(1500); const filled = size(); assert.notEqual(filled, left, "It doesn't get bigger"); await again(true); await cardsPage(); assert.equal(size(), filled, "It doesn't fill the screen again");
+command("0xF120"); await sleep(1500); assert.equal(size(), left, "It forgot its own size after filling the screen"); console.log("It fills the screen again after closing, and goes back to its own size");
 // An update that Windows didn't allow: the same version opens again, and says why.
 writeFileSync(join(settings, "updating.txt"), "99.0.0"); await again(); await status(page, "Version 99.0.0 wasn't installed"); await sleep(6000); await shot("not-allowed"); assert.ok(!existsSync(join(settings, "updating.txt")));
 if (everyone) assert.match(await text(page, "status"), /needs a yes/);

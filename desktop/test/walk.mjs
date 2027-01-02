@@ -8,7 +8,7 @@ import { chromium } from "playwright-core";
 
 const ps = (file, ...how) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", file, ...how]).toString();
 const hand = (...steps) => ps("hand.ps1", steps.join("; "));
-const wrong = []; let n = 0;
+const wrong = []; let n = 0, asked = 0;
 const check = (ok, what) => { console.log(ok ? "  ok:" : "  WRONG:", what); if (!ok) wrong.push(what); };
 const shot = (name) => hand(`shot walk-${String(++n).padStart(2, "0")}-${name}`);
 
@@ -18,6 +18,8 @@ export async function walk(cards, home) {
   const step = async (name, work) => { console.log(name); try { await work(); } catch (e) { check(false, `${name}: ${e.message.split("\n")[0]}`); } shot(name.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")); };
   const link = (name) => cards.getByRole("link", { name, exact: true }).filter({ visible: true }).first(), card = (i) => cards.locator(`main [data-i='${i}']`), big = cards.locator("dialog.bigcard[open]"), where = () => cards.evaluate(() => location.hash);
   const there = async (what = "main .card") => { await cards.locator(what).first().waitFor({ timeout: 20000 }); await sleep(700); };
+  cards.on("request", (r) => { if (r.url().includes("/api/")) asked++; });
+  const fresh = async () => { await sleep(300); asked = 0; hand("key 74", "wait 2500"); await sleep(500); return asked > 0; }; // F5 has to get something new from the server
   await cards.goto("http://127.0.0.1:21993/#cards"); await there(); hand("place 120 60 1400 900");
   await step("Log in and stay logged in", async () => { await click(cards.locator("[data-out]").filter({ visible: true }).first()); await cards.getByRole("heading", { name: "Log in" }).waitFor(); await cards.getByLabel("Name", { exact: true }).fill("Merlin"); await cards.getByLabel("Password", { exact: true }).fill("a long enough password"); await click(cards.getByLabel("Stay logged in")); await click(cards.getByRole("button", { name: "Log in", exact: true })); await there(); check(true, "You're logged in"); });
 
@@ -27,10 +29,10 @@ export async function walk(cards, home) {
   await step("The big card", async () => { await click(cards.locator(".pan>.card")); check(await big.count() === 1, "A click on the picture opens the big card"); });
   await step("Escape closes the big card", async () => { hand("key 1B", "wait 900"); check(await big.count() === 0 && await where() === "#cards", "Escape closes only the big card"); });
   await step("Then Back once", async () => { hand("back", "wait 1200"); check((await where()).startsWith("#me"), `Back with the mouse goes to the page before (${await where()})`); });
-  await step("F5 in Settings", async () => { hand("key 74", "wait 2500"); check((await where()).startsWith("#me") && (await cards.locator("main").innerText()).length > 50, "F5 keeps you in Settings"); });
-  await step("F5 on My cards", async () => { await click(link("Cards")); await there(); hand("key 74", "wait 2500"); await there(); check(await where() === "#cards", "F5 keeps you on My cards"); });
-  await step("F5 with the big card open", async () => { await click(card(2)); await click(cards.locator(".pan>.card")); hand("key 74", "wait 2500"); await there(); check(await big.count() === 0 && await where() === "#cards", `F5 shows My cards again (${await where()}, ${await big.count()} big cards)`); });
-  await step("F5 after Escape on the big card", async () => { await click(card(1)); await click(cards.locator(".pan>.card")); hand("key 1B", "wait 800", "key 74", "wait 2500"); await there(); check(await where() === "#cards", "F5 still works"); });
+  await step("F5 in Settings", async () => { await fresh(); check((await where()).startsWith("#me") && (await cards.locator("main").innerText()).length > 50, "F5 keeps you in Settings"); });
+  await step("F5 on My cards", async () => { await click(link("Cards")); await there(); const got = await fresh(); await there(); check(got && await where() === "#cards", "F5 gets the newest cards and keeps you on My cards"); });
+  await step("F5 with the big card open", async () => { await click(card(2)); await click(cards.locator(".pan>.card")); check(!(await fresh()) && await big.count() === 1, "With a window open F5 does nothing, so nothing you filled in gets lost"); hand("key 1B", "wait 900"); });
+  await step("F5 after Escape on the big card", async () => { await click(card(1)); await click(cards.locator(".pan>.card")); hand("key 1B", "wait 800"); const got = await fresh(); await there(); check(got && await where() === "#cards", "F5 still gets the newest cards"); });
   await step("Double click opens the card", async () => { hand(`double ${await middle(card(2))}`, "wait 1500"); check(await cards.locator(".one").count() === 1, "The card's own page opens"); });
   await step("Escape goes back", async () => { hand("key 1B", "wait 1500"); await there(); check(await where() === "#cards", "Escape goes back to My cards"); });
   await step("Alt and the left arrow", async () => { hand(`double ${await middle(card(3))}`, "wait 1500", "with 12 25", "wait 1500"); await there(); check(await where() === "#cards", "Alt and left goes back"); });
