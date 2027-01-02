@@ -5,6 +5,9 @@ on:
     inputs:
       run:
         description: Number of a "Build and test" run, to see an installer that isn't released yet
+      walk:
+        description: Click through the program like a person, with a picture of each step
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -24,6 +27,7 @@ jobs:
       - name: The program with a made-up collection
         env:
           GH_TOKEN: ${{ github.token }}
+          WALK: ${{ inputs.walk && 1 || '' }}
         run: |
           if [ -n "${{ inputs.run }}" ]; then gh run download "${{ inputs.run }}" -n desktop -D built && mv built/new/*-setup.exe setup.exe
           else gh release download --pattern "*-setup.exe" -O setup.exe; fi

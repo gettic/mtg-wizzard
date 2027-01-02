@@ -31,5 +31,6 @@ console.log("Added", await cards.evaluate(async (names) => {
   } return n; }, names));
 await cards.reload(); await cards.locator("main .card").first().waitFor(); await sleep(8000); await cards.locator("main [data-i]").nth(3).click(); await sleep(3000);
 ps("-File", "clean.ps1"); ps("-File", "bar.ps1", "cards", "-Look");
+if (process.env.WALK) { await (await import("./walk.mjs")).walk(cards, home); process.exit(process.exitCode ?? 0); }
 await cards.goto(`${at}#me/general`); await sleep(1500); ps("-File", "bar.ps1", "settings", "-Look");
 await cards.locator("[data-out]").filter({ visible: true }).first().click(); await cards.getByRole("heading", { name: "Log in" }).waitFor(); await sleep(1000); ps("-File", "bar.ps1", "login", "-Look"); process.exit(0);
