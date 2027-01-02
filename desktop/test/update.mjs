@@ -240,8 +240,13 @@ assert.ok((await whole())[1] - (await covered())[1] > 30, "You can't see what it
 await page.click("#later"); await sleep(1000); assert.deepEqual(await covered(), await whole(), "Close doesn't put the line away"); oneWindow("after Check for updates");
 console.log("Check for updates works from the settings");
 // Betas: the page of your server can only make the program ask you.
+const beta = () => page.evaluate(() => window.__TAURI__.core.invoke("saved_beta"));
+if (newVersion.includes("-beta")) { // someone with a beta gets the next one too, until they say no
+  assert.equal(await beta(), true, "A beta doesn't look for the next one"); assert.equal(await cards.evaluate(() => window.deckbeardBeta), true, "The settings don't know it");
+  await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); await page.click("#later"); await sleep(4000);
+}
 await cards.evaluate(() => location.assign("/program/beta")); await page.waitForFunction(() => !document.getElementById("beta").hidden, null, { timeout: 20000 }); await sleep(800); await shot("betas");
-const beta = () => page.evaluate(() => window.__TAURI__.core.invoke("saved_beta")); assert.equal(await beta(), false, "It wants betas by itself");
+assert.equal(await beta(), false, "It wants betas by itself");
 await page.click("#beta"); await sleep(1000); assert.equal(await beta(), true); assert.equal(await cards.evaluate(() => window.deckbeardBeta), true, "The settings don't know it");
 await sleep(3000); await cards.evaluate(() => location.assign("/program/beta")); await status(page, "You don't get new betas any more"); assert.equal(await beta(), false); await page.click("#later"); await sleep(1000);
 await cards.evaluate(() => location.assign("/program/server")); await page.waitForFunction(() => document.getElementById("server").checkVisibility() && !document.getElementById("back").hidden, null, { timeout: 10000 }); await page.click("#back"); await sleep(1000); assert.equal(shown(), before, "Your cards didn't come back");
