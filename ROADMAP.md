@@ -2,9 +2,9 @@
 
 What Deckbeard can do now, and what comes next. Plans can change, also the order, and there are no dates.
 
-- **You can use this now:** version 0.1.3
-- **We're finishing this:** [0.1.4](#version-014-finished-and-safe), Finished and safe
-- **After that:** [0.1.5](#version-015-your-cards-on-the-fast-drive), Your cards on the fast drive
+- **You can use this now:** version 0.1.4
+- **We're building this:** [0.1.5](#version-015-your-cards-on-the-fast-drive), Your cards on the fast drive
+- **After that:** [0.1.6](#version-016-read-your-cards), Read your cards
 
 **What the marks mean**
 
@@ -26,8 +26,8 @@ Are you missing something, or do you want one of these first? [Share your idea](
 | ✅ | [0.1.1](#version-011-what-you-paid) | What you paid |
 | ✅ | [0.1.2](#version-012-two-quick-fixes) | Two quick fixes |
 | ✅ | [0.1.3](#version-013-one-quick-fix) | One quick fix |
-| 🔨 | [0.1.4](#version-014-finished-and-safe) | Finished and safe |
-| 📝 🆕 | [0.1.5](#version-015-your-cards-on-the-fast-drive) | Your cards on the fast drive |
+| ✅ | [0.1.4](#version-014-finished-and-safe) | Finished and safe |
+| 🔨 🆕 | [0.1.5](#version-015-your-cards-on-the-fast-drive) | Your cards on the fast drive |
 | 📝 🆕 | [0.1.6](#version-016-read-your-cards) | Read your cards |
 | 📝 🆕 | [0.1.7](#version-017-a-start-page) | A start page |
 | 📝 | [0.2.0](#version-020-scan-with-your-webcam) | Scan with your webcam |
@@ -127,26 +127,26 @@ A small one, and early on purpose: a price that isn't saved when you add a card 
 ## Version 0.1.4: Finished and safe
 Everything that didn't feel finished yet, and encrypted all the way for people who open Deckbeard through a proxy on another server.
 
-- 🔨 The PC program has its own top bar, in the look of Deckbeard, and everything about it is under Settings
-- 🔨 Help in plain words, and after an update you see what's new
-- 🔨 The big card glows in its own color, and the cards glide to their place
-- 🔨 Everything fits in smaller windows too, and the wizard only gets the room that's left
-- 🔨 You choose for each person who must use two-step login, and get a message to send to a new friend
-- 🔨 Betas, for who wants to help test. On Unraid that's a second Deckbeard with its own cards
-- 🔨 Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
-- 🔨 At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
+- ✅ The PC program has its own top bar, in the look of Deckbeard, and everything about it is under Settings
+- ✅ Help in plain words, and after an update you see what's new
+- ✅ The big card glows in its own color, and the cards glide to their place
+- ✅ Everything fits in smaller windows too, and the wizard only gets the room that's left
+- ✅ You choose for each person who must use two-step login, and get a message to send to a new friend
+- ✅ Betas, for who wants to help test. On Unraid that's a second Deckbeard with its own cards
+- ✅ Deckbeard also answers https, on the same port, with a certificate it makes itself. In your proxy you only change http to https, and the last stretch to your home is encrypted too
+- ✅ At home nothing changes. WebUI keeps using http, because a browser warns about a certificate that someone made themselves
 
 ## Version 0.1.5: Your cards on the fast drive
 Your collection opens right away, also when the big disk is asleep.
 
-- 📝 🆕 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
-- 📝 🆕 The big disk can sleep when you only look at your cards
-- 📝 🆕 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
-- 📝 🆕 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
-- 📝 🆕 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
-- 📝 🆕 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
-- 📝 🆕 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
-- 📝 🆕 A "Copy for a bug report" button under Settings, Server. It copies the version and the last problems, without names, addresses, codes or which cards you own, so you can paste it when you tell us about it
+- 🔨 🆕 Your collection lives on the fast drive of your server, with a safe copy on the big disk, made by itself right after every change
+- 🔨 🆕 The big disk can sleep when you only look at your cards
+- 🔨 🆕 If the two are ever different, Deckbeard changes nothing and asks you which one to use, in plain words
+- 🔨 🆕 When the server is updated, everyone who has Deckbeard open sees "Deckbeard is being updated, one moment". It goes on by itself when the server is back, and nothing you typed is lost
+- 🔨 🆕 The log of your server says more clearly what's wrong, such as a full disk or a port that's already in use
+- 🔨 🆕 A switch under Settings, Server, that writes more in the log when something is wrong. It turns itself off after 24 hours. If nobody can log in, you can do it from the console on Unraid
+- 🔨 🆕 Deckbeard saves one price a day for the cards you own. The start page needs them, to show which cards went up
+- 🔨 🆕 A "Copy for a bug report" button under Settings, Server. It copies the version and the last problems, without names, addresses, codes or which cards you own, so you can paste it when you tell us about it
 
 🧪 **You can test:** Leave it alone for an hour, and then open it. Are your cards there right away?
 
