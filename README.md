@@ -22,7 +22,8 @@ An all-in-one app for your Magic: The Gathering cards, running on your own serve
 
 ## What's coming
 
-- **0.1.4, nearly done:** the PC program looks and feels finished, with help in plain words
+**Out now: 0.1.4.** The PC program looks and feels finished, with help in plain words. [What's new](https://github.com/gettic/deckbeard/wiki/Whats-new)
+
 - **0.1.5:** your cards open right away, also when the big disk of your server is asleep
 - **0.1.6:** the official text and the rulings of a card, right next to it
 - **0.1.7:** a start page, with a deck of the day and how many of its cards you own
