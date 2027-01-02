@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "deckbeard"
-version = "0.1.4-beta.1"
+version = "0.1.4"
 dependencies = [
  "reqwest",
  "rustls",

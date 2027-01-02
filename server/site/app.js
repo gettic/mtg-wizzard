@@ -1082,7 +1082,7 @@ const PACKS = { booster: "Booster", box: "Box of boosters", case: "Case", deck: 
 const FROM = { booster: "Booster", box: "Box of boosters", case: "Case", deck: "Ready-made deck", single: "Bought as a single", trade: "Trade", gift: "Gift", other: "Something else" };
 const myMoney = () => state.rate?.[state.person.currency] ? state.person.currency : state.person.currency === "DKK" ? "DKK" : "EUR";
 /** An amount the way it was typed, in the money it was paid in. A guess has a ~ in front. */
-const typedMoney = ({ paid, currency, guess }) => (guess ? "~" : "") + new Intl.NumberFormat(currency === "DKK" ? "da-DK" : undefined, { style: "currency", currency, ...(paid % 100 === 0 && { maximumFractionDigits: 0 }) }).format(paid / 100).replace("kr.", "kr");
+const typedMoney = ({ paid, currency, guess }) => (guess ? "~" : "") + new Intl.NumberFormat([currency, state.person.currency].includes("DKK") ? "da-DK" : undefined, { style: "currency", currency, ...(paid % 100 === 0 && { maximumFractionDigits: 0 }) }).format(paid / 100).replace("kr.", "kr");
 const inEuros = (paid, currency) => currency === "EUR" ? paid / 100 : state.rate?.[currency] ? paid / 100 / state.rate[currency] : null;
 const dayOf = (text) => new Date(text.length > 10 ? `${text.replace(" ", "T")}Z` : `${text}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 /** The amounts that say how much you have can be hidden, for when you show your phone to someone. The price of one card stays. */
